@@ -39,7 +39,12 @@ ALLOWED = {
                  "android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
                  "android.permission.CAMERA", "android.permission.RECORD_AUDIO",
                  "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
-                 "android.permission.POST_NOTIFICATIONS"},
+                 "android.permission.POST_NOTIFICATIONS",
+                 # Nijatva Vault's own permission: protectionLevel="signature", so holding it
+                 # proves the APK is signed with the suite key. A media app is the first thing
+                 # that needs it (Gallery moves a selection into the vault), and no other class
+                 # should have to declare it to pass.
+                 "com.nijatva.vault.permission.ACCESS_VAULT"},
     "phone":    {"android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS",
                  "android.permission.CALL_PHONE", "android.permission.READ_PHONE_STATE",
                  "android.permission.READ_CALL_LOG", "android.permission.READ_SMS",
