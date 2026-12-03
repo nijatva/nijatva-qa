@@ -9,5 +9,12 @@
   "custom": {
     "in.nijatva.action.VIEW_MEDIA": "nijatva-gallery",
     "in.nijatva.action.PICK_MEDIA": "nijatva-gallery"
+  },
+  "fallback": {
+    "android.intent.action.DIAL": "system dialer via ACTION_DIAL (no Nijatva app needed)",
+    "android.intent.action.SENDTO": "system SMS app via smsto: URI",
+    "android.intent.action.INSERT": "ContactsContract insert intent, or the system contacts app",
+    "in.nijatva.action.VIEW_MEDIA": "ACTION_VIEW with image/* through the system chooser",
+    "in.nijatva.action.PICK_MEDIA": "Photo Picker (ACTION_PICK_IMAGES) or ACTION_GET_CONTENT"
   }
 }

@@ -38,6 +38,8 @@ def main() -> int:
     ap.add_argument("apks", nargs="+", type=Path)
     ap.add_argument("--contract", type=Path, required=True)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--simulate-missing", action="append", metavar="PACKAGE",
+                    help="pretend this package is not installed (repeatable)")
     args = ap.parse_args()
 
     contract = json.loads(args.contract.read_text())
@@ -53,14 +55,24 @@ def main() -> int:
             print(f"cannot read {path}: {e}", file=sys.stderr)
             return 2
 
+    # --simulate-missing removes a package, then reports which contracts lose
+    # their only server. This is the "app uninstalled" test the INTEROP.md
+    # promise needs and that a static manifest check cannot reach.
+    simulated = []
+    for pkg in args.simulate_missing or []:
+        if pkg in shipped:
+            shipped.pop(pkg)
+            simulated.append(pkg)
+
     rows, missing = [], []
     for section in ("standard", "custom"):
         for action, spec in contract.get(section, {}).items():
             found = [p for p, d in shipped.items() if action in d["actions"]]
             optional = spec.startswith("any")
             ok = bool(found) or optional
+            fallback = contract.get("fallback", {}).get(action, "")
             rows.append({"section": section, "action": action, "spec": spec,
-                         "found_in": found, "ok": ok})
+                         "found_in": found, "ok": ok, "fallback": fallback})
             if not ok:
                 missing.append(action)
 
@@ -75,6 +87,12 @@ def main() -> int:
             mark = "OK  " if r["ok"] else "MISS"
             found = ", ".join(r["found_in"]) or "NONE"
             print(f"  {mark} {r['action']:34s} spec={r['spec']:22s} found={found}")
+        if simulated:
+            print(f"\nsimulated as not installed: {', '.join(simulated)}")
+            for r in rows:
+                if not r["ok"]:
+                    fb = r["fallback"] or "no fallback declared"
+                    print(f"  fallback needed for {r['action']}: {fb}")
         print(f"\nmissing: {len(missing)}"
               + ("" if not missing else "  → " + ", ".join(missing)))
     return 1 if missing else 0

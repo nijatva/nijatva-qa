@@ -18,18 +18,40 @@ import sys
 import zipfile
 from pathlib import Path
 
-BANNED_GROUPS = {
+# SECURITY-POLICY.md 2.1 splits the ban in two. Ads, analytics and crash SDKs are
+# banned in every mode; Play Services, Firebase, Play Core and Tag Manager only in
+# mode "none". An app declares its mode in nijatva-suite/tools/index-policy.json.
+ALWAYS_BANNED = {
+    "com/google/android/ads": "Mobile Ads",
+    "com/google/ads/mediation": "Ads mediation",
+    "com/crashlytics": "Crashlytics",
+    "com/amplitude": "Amplitude",
+    "com/facebook/ads": "Facebook Ads",
+    "io/sentry": "Sentry (self-hosted only, needs a decision)",
+}
+
+BANNED_FOR_NONE = {
     "com/google/firebase": "Firebase",
     "com/google/android/gms": "Play Services",
     "com/google/android/play": "Play Core",
-    "com/google/android/ads": "Mobile Ads",
     "com/google/android/tagmanager": "Tag Manager",
-    "com/crashlytics": "Crashlytics",
-    "com/google/ads/mediation": "Ads mediation",
-    "com/amplitude": "Amplitude",
-    "io/sentry": "Sentry (self-hosted only, needs a decision)",
-    "com/facebook/ads": "Facebook Ads",
 }
+
+GMS_MODES = ("none", "optional", "allowed")
+
+# chosen in main() from --gms; the scan reads this
+ACTIVE_BANNED = dict(ALWAYS_BANNED) | dict(BANNED_FOR_NONE)
+
+
+def banned_for_mode(mode: str) -> dict:
+    if mode not in GMS_MODES:
+        raise ValueError(f"unknown gms mode: {mode}")
+    if mode == "none":
+        return dict(ALWAYS_BANNED) | dict(BANNED_FOR_NONE)
+    # "optional" checks the shipped APK, which must stay clean, so it behaves like
+    # "none" for this build; the gms flavour is a separate APK and a separate run.
+    # "allowed" lets Play Services through but never ads or analytics.
+    return dict(ALWAYS_BANNED) if mode == "allowed" else dict(ALWAYS_BANNED) | dict(BANNED_FOR_NONE)
 
 # App classes from SECURITY-POLICY.md §2.4
 ALLOWED = {
@@ -79,7 +101,7 @@ def scan_dex(apk: Path):
             if not name.endswith(".dex"):
                 continue
             blob = z.read(name)
-            for needle, label in BANNED_GROUPS.items():
+            for needle, label in ACTIVE_BANNED.items():
                 if needle.encode() in blob:
                     hits.setdefault(label, []).append(name)
     return hits
@@ -181,7 +203,12 @@ def main() -> int:
     ap.add_argument("--class", dest="app_class", default="utility", choices=sorted(ALLOWED))
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--index", type=Path, help="path to index-v1.json to verify against")
+    ap.add_argument("--gms", dest="gms", default="none", choices=list(GMS_MODES),
+                    help="GMS policy mode for this app (default: none)")
     args = ap.parse_args()
+
+    global ACTIVE_BANNED
+    ACTIVE_BANNED = banned_for_mode(args.gms)
 
     if not args.path.exists():
         print(f"no such file: {args.path}", file=sys.stderr)
