@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Shared Android Lint configuration for every Nijatva app.
+    Copy into the app module as app/lint.xml.
+
+    These are the checks that catch the mistakes a design system cannot:
+    a tap target too small to hit, an icon a screen reader cannot name, a
+    colour typed by hand instead of taken from a token.
+-->
+<lint>
+
+    <!-- A tap target under 48dp is a bug, not a preference. -->
+    <issue id="TouchTargetSizeCheck" severity="error" />
+
+    <!-- Every ImageView / ImageButton must say what it shows. -->
+    <issue id="ContentDescription" severity="error" />
+
+    <!-- Text belongs in strings.xml, so it can be translated. -->
+    <issue id="HardcodedText" severity="error" />
+
+    <!-- A colour written as #RRGGBB in a layout bypasses the tokens. -->
+    <issue id="HardcodedColor" severity="error" />
+
+    <!-- Small text is unreadable at large font scales. -->
+    <issue id="SmallSp" severity="warning" />
+
+    <!-- A layout that only works in one direction. -->
+    <issue id="RtlHardcoded" severity="warning" />
+
+    <!-- Colour contrast, where lint can compute it. -->
+    <issue id="TextContrastCheck" severity="warning" />
+
+    <!-- Do not nag about things this suite does on purpose. -->
+    <issue id="MissingApplicationIcon" severity="ignore" />
+    <issue id="GoogleAppIndexingWarning" severity="ignore" />
+    <issue id="AllowBackup" severity="ignore" />
+    <issue id="UnusedResources" severity="ignore" />
+
+</lint>
