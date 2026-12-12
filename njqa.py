@@ -55,7 +55,14 @@ def banned_for_mode(mode: str) -> dict:
 
 # App classes from SECURITY-POLICY.md §2.4
 ALLOWED = {
-    "utility":  {"android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
+    # A clock is a utility app that legitimately needs one more thing: the system drops every
+    # pending alarm on a reboot, so it has to be told when the phone comes back up.
+    "utility":  {"android.permission.RECEIVE_BOOT_COMPLETED",
+                 # An alarm takes over the screen when it fires, and vibrates on a phone on
+                 # silent. Both are what makes it an alarm rather than a reminder.
+                 "android.permission.USE_FULL_SCREEN_INTENT",
+                 "android.permission.VIBRATE",
+                 "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
                  "android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE"},
     "media":    {"android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO",
                  "android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
@@ -88,18 +95,6 @@ ALLOWED = {
                  "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"},
     "vault":    {"android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT",
                  "android.permission.QUERY_ALL_PACKAGES", "android.permission.POST_NOTIFICATIONS"},
-    # A media app that also offers an online feature the user has to ask for — Photos and its
-    # visual search. The network permissions are here so the declaration is explicit; the app
-    # still has to say so in its README and in the index policy.
-    "media-online": {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
-                     "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO",
-                     "android.permission.READ_MEDIA_AUDIO",
-                     "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-                     "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
-                     "android.permission.CAMERA", "android.permission.RECORD_AUDIO",
-                     "android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE",
-                     "android.permission.SET_WALLPAPER",
-                     "com.nijatva.vault.permission.ACCESS_VAULT"},
     # A file manager is the one class that legitimately needs to browse the whole tree. SAF can
     # reach one folder at a time and cannot show what is on the device, which is the whole job.
     # The exception is named here, for this class only, so no other app inherits it.
