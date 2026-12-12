@@ -78,6 +78,27 @@ ALLOWED = {
                  "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"},
     "vault":    {"android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT",
                  "android.permission.QUERY_ALL_PACKAGES", "android.permission.POST_NOTIFICATIONS"},
+    # A file manager is the one class that legitimately needs to browse the whole tree. SAF can
+    # reach one folder at a time and cannot show what is on the device, which is the whole job.
+    # The exception is named here, for this class only, so no other app inherits it.
+    "file-manager": {"android.permission.MANAGE_EXTERNAL_STORAGE",
+                     "android.permission.READ_EXTERNAL_STORAGE",
+                     "android.permission.WRITE_EXTERNAL_STORAGE",
+                     "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO",
+                     "android.permission.READ_MEDIA_AUDIO",
+                     "android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE",
+                     "android.permission.REQUEST_INSTALL_PACKAGES"},
+}
+
+# A class may lift an entry from NEVER, but only where it is written down here, and only for
+# that class. Everything else keeps the ban.
+NEVER_EXCEPTIONS = {
+    "file-manager": {
+        "android.permission.MANAGE_EXTERNAL_STORAGE":
+            "a file manager browses the whole tree; SAF reaches one folder at a time",
+        "android.permission.REQUEST_INSTALL_PACKAGES":
+            "installing an APK the user picked from storage is the point of a file manager",
+    },
 }
 NEVER = {
     "android.permission.MANAGE_EXTERNAL_STORAGE": "banned: use SAF or the Photo Picker",
@@ -137,9 +158,13 @@ def check(apk: Path, app_class: str):
     allowed = ALLOWED[app_class]
 
     problems, warnings = [], []
+    exceptions = NEVER_EXCEPTIONS.get(app_class, {})
     for p in perms:
         if p in NEVER:
-            problems.append(f"permission {p.split('.')[-1]}: {NEVER[p]}")
+            if p in exceptions:
+                warnings.append(f"permission {p.split('.')[-1]}: allowed for {app_class} ({exceptions[p]})")
+            else:
+                problems.append(f"permission {p.split('.')[-1]}: {NEVER[p]}")
         elif p not in allowed:
             # SECURITY-POLICY §2.4 is an allow-list, not advice: a permission outside it
             # fails the build, otherwise the policy is decorative.
