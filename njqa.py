@@ -72,7 +72,17 @@ ALLOWED = {
                  "android.permission.READ_CALL_LOG", "android.permission.READ_SMS",
                  "android.permission.SEND_SMS", "android.permission.RECEIVE_SMS",
                  "android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE",
-                 "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"},
+                 "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
+                 # A dialer is a foreground service while a call is up, and needs to write the
+                 # call log it just created. MMS arrives as a message, and the profile is read
+                 # to show whose SIM is calling.
+                 "android.permission.FOREGROUND_SERVICE",
+                 "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
+                 "android.permission.MODIFY_AUDIO_SETTINGS",
+                 "android.permission.WRITE_CALL_LOG",
+                 "android.permission.READ_PROFILE",
+                 "android.permission.RECEIVE_MMS",
+                 "android.permission.READ_MEDIA_AUDIO"},
     "browser":  {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
                  "android.permission.POST_NOTIFICATIONS",
                  "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"},
