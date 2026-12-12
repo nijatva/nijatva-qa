@@ -1,0 +1,49 @@
+name: qa
+
+# The tools worked, but nothing ran them on a push, so a broken check could merge silently.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements-qa.txt
+
+      - name: Every tool compiles
+        run: python -m compileall -q njqa.py check_ui.py check_interop.py njqa_crash.py
+
+      - name: Every tool answers --help
+        run: |
+          for t in njqa.py check_ui.py check_interop.py njqa_crash.py; do
+            echo "--- $t"
+            python "$t" --help > /dev/null || { echo "::error::$t does not run"; exit 1; }
+          done
+
+      - name: Contract is valid JSON
+        run: python -c "import json;json.load(open('interop-contract.json'));print('ok')"
+
+      - name: Lint xml is valid XML
+        run: python -c "import xml.etree.ElementTree as E;E.parse('lint.xml');print('ok')"
+
+      - name: No banned SDK list drift
+        run: |
+          # njqa.py owns the lists; the templates repository copies them. If the names
+          # change here, the copy has to be regenerated there.
+          for name in ALWAYS_BANNED BANNED_FOR_NONE ALLOWED NEVER; do
+            grep -q "^$name = {" njqa.py || { echo "::error::$name missing from njqa.py"; exit 1; }
+          done
+          echo "policy tables present"
