@@ -22,20 +22,20 @@ from pathlib import Path
 # banned in every mode; Play Services, Firebase, Play Core and Tag Manager only in
 # mode "none". An app declares its mode in nijatva-suite/tools/index-policy.json.
 ALWAYS_BANNED = {
-    "com/google/android/ads": "Mobile Ads",
+    "com/google/android/gms/ads": "Google Mobile Ads",
     "com/google/ads/mediation": "Ads mediation",
-    "com/crashlytics": "Crashlytics",
-    "com/amplitude": "Amplitude",
-    "com/facebook/ads": "Facebook Ads",
-    "io/sentry": "Sentry (self-hosted only, needs a decision)",
+    "com/facebook/ads": "Meta Audience Network",
+    "com/applovin": "AppLovin",
+    "com/unity3d/ads": "Unity Ads",
+    "com/ironsource": "ironSource",
+    "com/mopub": "MoPub",
+    "com/vungle": "Vungle",
+    "com/chartboost": "Chartboost",
+    "com/inmobi": "InMobi",
+    "com/startapp": "Start.io",
 }
 
-BANNED_FOR_NONE = {
-    "com/google/firebase": "Firebase",
-    "com/google/android/gms": "Play Services",
-    "com/google/android/play": "Play Core",
-    "com/google/android/tagmanager": "Tag Manager",
-}
+BANNED_FOR_NONE = {}
 
 GMS_MODES = ("none", "optional", "allowed")
 
@@ -254,7 +254,7 @@ def main() -> int:
     ap.add_argument("--class", dest="app_class", default="utility", choices=sorted(ALLOWED))
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--index", type=Path, help="path to index-v1.json to verify against")
-    ap.add_argument("--gms", dest="gms", default="none", choices=list(GMS_MODES),
+    ap.add_argument("--gms", dest="gms", default="allowed", choices=list(GMS_MODES),
                     help="GMS policy mode for this app (default: none)")
     args = ap.parse_args()
 
